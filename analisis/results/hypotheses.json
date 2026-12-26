@@ -1,0 +1,40 @@
+{
+ "data": {
+  "hours": 20000,
+  "response_min": 0.0,
+  "response_max": 1.853757180183664,
+  "response_zero_from_nm": 1200.0,
+  "chi_min": 0.016968968137999568,
+  "chi_max": 0.877421505854437,
+  "spectrum_min": 1.2807729943626132e-58,
+  "spectrum_min_at_4000nm": 2.432132699974006e-10,
+  "model_spectrum_min": 1.625316344696864e-58,
+  "J_min": 8.551140293896717,
+  "phi_min": 0.8491883945749337,
+  "par_min": 4.150000095367432,
+  "rest_min": 3.0999999046325684,
+  "correction_factors_min": 0.7403830470482049,
+  "air_temperature_max": 45.77000045776367,
+  "pbar_max": 0.33267759804251296,
+  "pbar_4000nm": -0.011388204379328267,
+  "sign_changes": 1
+ },
+ "conclusion_fails_without_hypothesis": {
+  "P1_rho_igual_a_1": true,
+  "P1_g_igual_a_1": true,
+  "P3_phi_negativa": true,
+  "P3_J_nula": true,
+  "C1_extremo_no_negativo": true,
+  "P4_condicion_no_suficiente": true
+ },
+ "hypotheses_hold": {
+  "s_bounded_nonneg": true,
+  "chi_nonneg": true,
+  "E_nonneg": true,
+  "model_E_positive": true,
+  "bands_positive": true,
+  "J_positive": true,
+  "phi_positive": true,
+  "corollary1": true
+ }
+}

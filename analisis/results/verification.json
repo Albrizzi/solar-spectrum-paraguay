@@ -1,0 +1,47 @@
+{
+ "ghi_total": {
+  "independent": 1805.3548448035497,
+  "reported": 1805.3548425166443,
+  "ok": true
+ },
+ "bands_horizontal": {
+  "independent": 1784.8431866004712,
+  "reported": 1784.8431879142584,
+  "ok": true
+ },
+ "bands_pv": {
+  "independent": 345.63486650077414,
+  "reported": 345.63487240738965,
+  "ok": true
+ },
+ "bands_heat": {
+  "independent": 1161.7370313807053,
+  "reported": 1161.7370321496437,
+  "ok": true
+ },
+ "bands_poa": {
+  "independent": 1847.5552502791545,
+  "reported": 1847.5552506870597,
+  "ok": true
+ },
+ "filter_gain_exact_vs_linear": {
+  "independent": 0.009654258584848474,
+  "reported": 0.00960884225887719,
+  "ok": true
+ },
+ "spectral_factor_new_sample": {
+  "independent": 1.008077583225425,
+  "reported": 1.0082210551278314,
+  "ok": true
+ },
+ "faiman_max_abs_diff": {
+  "independent": 1.4210854715202004e-14,
+  "reported": 0.0,
+  "ok": true
+ },
+ "poa_without_ground_ratio": {
+  "independent": 0.9938295954699828,
+  "reported": 1.0,
+  "ok": true
+ }
+}

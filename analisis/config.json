@@ -1,0 +1,13 @@
+{
+  "start_year": 2001, "end_year": 2024, "max_zenith_deg": 80.0,
+  "wind_uniform_ms": 2.36, "wind_height_m": 2.0, "roughness_m": 0.03,
+  "tilt_deg": 23.0, "azimuth_deg": 0.0,
+  "droplet_radius_um": 10.0, "asymmetry": 0.86, "tau_max": 300.0, "tau_nodes": 80,
+  "ground_albedo": {"below_700nm": 0.06, "700_1400nm": 0.30, "above_1400nm": 0.15},
+  "cloud_ground_albedo": 0.15,
+  "aerosol_ssa_400nm": 0.945,
+  "pv": {"eta_stc": 0.20, "gamma_per_K": -0.0035, "U0": 25.0, "U1": 6.84},
+  "thermal": {"F": 0.92, "UL": 3.8, "Tm_C": 50.0, "glass_mm": 3.2, "alpha_high": 0.96, "alpha_low": 0.06, "cutoff_um": 2.3, "width": 0.12},
+  "bands_nm": [300, 400, 700, 900, 1100, 1400, 2500, 4000],
+  "bootstrap": 2000, "block_years": 2, "seed": 20261223
+}

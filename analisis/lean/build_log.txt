@@ -1,0 +1,18 @@
+⚠ [18453/18461] Built SolarSpectrum.Cloud (20s)
+⚠ [18455/18461] Built SolarSpectrum.Division (20s)
+⚠ [18457/18461] Built SolarSpectrum.MasterCheck (2.0s)
+info: SolarSpectrum/MasterCheck.lean:10:0: 'Solar.cloud' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:11:0: 'Solar.negPart_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:12:0: 'Solar.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:13:0: 'Solar.marginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:14:0: 'Solar.marginal_neg_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:15:0: 'Solar.marginal_neg_of_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:16:0: 'Solar.filter_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:17:0: 'Solar.pbar_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:18:0: 'Solar.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:19:0: 'Solar.heat_marginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:20:0: 'Solar.exists_opt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:21:0: 'Solar.split_condition' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SolarSpectrum/MasterCheck.lean:22:0: 'Solar.collector_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [18459/18461] Built SolarSpectrum (2.8s)
+Build completed successfully (18461 jobs).

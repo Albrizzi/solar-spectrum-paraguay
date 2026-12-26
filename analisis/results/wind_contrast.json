@@ -1,0 +1,29 @@
+{
+ "ws": {
+  "r": 0.9429158101639284,
+  "top10": 7,
+  "opposite": 0,
+  "both_high": 11,
+  "both_low": 13,
+  "national_F": 0.9277481049258823
+ },
+ "ws_cell": {
+  "r": 0.7207966319513602,
+  "top10": 3,
+  "opposite": 3,
+  "both_high": 6,
+  "both_low": 10,
+  "national_F": 0.9276038659586847
+ },
+ "ws2": {
+  "r": 0.5138685004342067,
+  "top10": 2,
+  "opposite": 4,
+  "both_high": 4,
+  "both_low": 9,
+  "national_F": 0.9247981278506591
+ },
+ "r_ratio_wind": 0.8640319053255183,
+ "cells_calm_over_90": 3,
+ "cells_wind2_below_half": 7
+}
