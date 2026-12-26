@@ -1,6 +1,6 @@
 {
  "ghi_total": {
-  "independent": 1805.3548448035497,
+  "independent": 1805.3548448035447,
   "reported": 1805.3548425166443,
   "ok": true
  },
@@ -10,7 +10,7 @@
   "ok": true
  },
  "bands_pv": {
-  "independent": 345.63486650077414,
+  "independent": 345.6348665007742,
   "reported": 345.63487240738965,
   "ok": true
  },

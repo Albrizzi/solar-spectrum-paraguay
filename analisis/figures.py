@@ -121,6 +121,26 @@ def main(r):
     a.plot(d.w, 100 * d.heat, color=HEAT, lw=1.8); a.plot(d.w, 100 * d.pv, color=PV, lw=1.8); a.set(ylim=(-3, 112), xlim=(0, W), yticks=(0, 25, 50, 75, 100)); title(a, "b", "Output of each device", "% of its output with the full spectrum"); a.text(.03, 90, "Electricity", color=PV, fontweight="bold"); a.text(.57, 90, "Heat", color=HEAT, fontweight="bold", ha="right")
     for a in ax: a.set_xlabel("Value of heat relative to electricity, $w$")
     save(fig, "allocation")
+    # validación en suelo (NREL/NLR SRRL WISER, Golden, CO, 2023)
+    if (r / "ground_clearness.csv").exists() and (r / "ground_validation.json").exists():
+        gc = pd.read_csv(r / "ground_clearness.csv"); gv = json.loads((r / "ground_validation.json").read_text())["technologies"]
+        fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.85), layout="constrained")
+        a = ax[0]; k4 = np.arange(4); cl = ["<0.3\novercast", "0.3–0.6", "0.6–0.9", ">0.9\nclear"]; mk = dict(ms=5.5, mec="white", mew=.9, lw=1.8)
+        for col_k, col, n, h in (("vis_wiser", "#7a2e4a", "WISER (ground)", "D"), ("vis_ceres", INK, "CERES", "o"), ("vis_loc_free", "#0f8f83", "Cloud model, uncorrected", "s"), ("vis_loc_clr", "#b0772a", "Clear-sky shape", "^")):
+            a.plot(k4, 100 * gc[col_k], color=col, marker=h, label=n, **mk)
+        a.set(xticks=k4, xlim=(-.25, 3.25), ylim=(41.5, 52.5), xlabel="Clear-sky index"); a.set_xticklabels(cl); a.tick_params(length=0)
+        title(a, "a", "Visible share in Golden, CO", "% of the total irradiance"); a.legend(loc="upper right")
+        a = ax[1]; techs = ["cSi", "g115", "g145", "g160", "g175"]; tl = ["c-Si", "1.15 eV", "1.45 eV", "1.60 eV", "1.75 eV"]; k5 = np.arange(5)
+        a.axhline(1, color=INK2, lw=.8)
+        for key, col, n, h in (("wiser", "#7a2e4a", "WISER (ground)", "D"), ("pow_proj", PV, "Model, corrected to CERES", "o"), ("pow_free", "#0f8f83", "Model, uncorrected", "s"), ("pow_clr", "#b0772a", "Clear-sky shape", "^")):
+            y = np.array([gv[t]["full"][key] for t in techs])
+            if key != "wiser":   # intervalo de la diferencia con la medición, alrededor de cada punto
+                c = np.array([gv[t]["full"]["bootstrap"][f"{key}_diff"] for t in techs]) + np.array([[gv[t]["full"]["wiser"]] for t in techs]); dx = {"pow_proj": .09, "pow_free": 0, "pow_clr": -.09}[key]
+                a.vlines(k5 + dx, c[:, 0], c[:, 1], color=col, lw=1.1, alpha=.55)
+            a.plot(k5 + (0 if key == "wiser" else dx), y, color=col, marker=h, label=n, **mk)
+        a.set(xticks=k5, xlim=(-.3, 4.3), ylim=(.970, 1.034), xlabel="Absorber"); a.set_xticklabels(tl); a.tick_params(length=0)
+        title(a, "b", "Spectral factor over all hours", "1 = same yield as under AM1.5G"); a.legend(loc="upper left")
+        save(fig, "ground_validation")
 
 
 if __name__ == "__main__":

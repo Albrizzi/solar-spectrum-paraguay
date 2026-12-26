@@ -1,5 +1,6 @@
 import sys; from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import json
 import numpy as np, pytest, pvlib
 import model as M
 
@@ -115,3 +116,85 @@ def test_heat_balance_marginal_matches_finite_difference():
     for i in (30, 60, 80, 100):
         d = E.copy(); d[i] += 1e-3; num = (power(d) - power(E)) / 1e-3 / M.W[i]
         assert abs(num - Z.ETA * m[i] / float(E[i, 0])) < 1e-6
+
+
+def test_ground_validation_consistency():
+    """Las bandas en 300-1650 nm suman exactamente 1 en todas las configuraciones y coinciden con ground_validation.json."""
+    import json, pandas as pd
+    res = Path(__file__).resolve().parents[1] / "results"
+    if not (res / "ground_bands.csv").exists():
+        pytest.skip("ground_bands.csv not generated")
+    gb = pd.read_csv(res / "ground_bands.csv")
+    for col in ("wiser", "pow_proj", "pow_free", "pow_clr", "loc_proj", "loc_free", "loc_clr"):
+        assert gb[col].sum() == pytest.approx(1.0, abs=1e-6)
+    gv = json.loads((res / "ground_validation.json").read_text())
+    assert gv["broadband"]["hours"] > 300
+    assert abs(gv["technologies"]["g175"]["full"]["pow_proj"] - gv["technologies"]["g175"]["full"]["wiser"]) < 0.005
+    assert gv["technologies"]["g175"]["full"]["pow_proj_rmse"] > 0.01   # un error horario casi nulo delataría circularidad
+
+
+def test_ground_validation_does_not_use_measured_spectrum(tmp_path):
+    """Alterar el espectro medido cambia la comparación, pero ninguna salida del modelo.
+
+    Sin el control entre instrumentos, que solo elige horas y sí depende del espectro medido.
+    """
+    import pandas as pd, validate_ground as V
+    d = tmp_path / "data"; d.mkdir(); src = Path(__file__).resolve().parents[1] / "data"
+    if not (src / "srrl_hourly_2023.parquet").exists():
+        pytest.skip("sin datos de SRRL")
+    w = pd.read_parquet(src / "srrl_hourly_2023.parquet"); c = [k for k in w.columns if "MS-7XX" in k and 400 <= int(k.split("(")[1].split()[0]) <= 700]
+    pd.read_parquet(src / "golden_power_2023.parquet").to_parquet(d / "golden_power_2023.parquet")
+    w.to_parquet(d / "srrl_hourly_2023.parquet"); a = V.run(d, tmp_path / "a", check=None)
+    w[c] *= 1.2; w.to_parquet(d / "srrl_hourly_2023.parquet"); b = V.run(d, tmp_path / "b", check=None)
+    for t in a["technologies"]:
+        x, y = a["technologies"][t]["full"], b["technologies"][t]["full"]
+        assert x["wiser"] != y["wiser"]
+        for k in ("pow_proj", "pow_free", "pow_clr", "loc_proj", "loc_free"):
+            assert x[k] == pytest.approx(y[k], rel=1e-12)
+        for k, v in a["standard_methods"][t].items():
+            assert v["mean"] == pytest.approx(b["standard_methods"][t][k]["mean"], rel=1e-12)
+
+
+def test_pvspec2_reference_values():
+    """Valores publicados en el README de PVSPEC2 v0.1.0."""
+    import validate_ground as V
+    x = V.pvspec2(np.array([1.5, 3.]), np.array([.7, .4]), np.array([2., 1.]), "monosi")
+    assert x == pytest.approx([1.00442318, 1.02869074], abs=1e-8)
+
+
+def test_second_site_consistency():
+    p = Path(__file__).resolve().parents[1] / "results/second_site.json"
+    r = json.loads(p.read_text())
+    for s in r.values():
+        for k in ("measured", "pow_free", "pow_proj"):
+            assert abs(sum(b[k] for b in s["bands"].values()) - 1) < 2e-3
+        for t in s["technologies"].values():
+            for k in ("pow_free", "pow_proj"):
+                assert abs(t[k]["mean"] - t["measured"] - t[k]["diff"]) < 1e-9 and t[k]["diff_ci"][0] <= t[k]["diff"] <= t[k]["diff_ci"][1]
+
+
+def test_second_site_window_metric_recovers_model():
+    """Si la medición fuera el propio modelo corregido, su diferencia y su error deben anularse."""
+    import pandas as pd, validate_ground as V, validate_second_site as W
+    f = Path(W.__file__).parent / "data/florianopolis_power.parquet"
+    if not f.exists():
+        pytest.skip("faltan los datos de POWER de Florianópolis")
+    p = pd.read_parquet(f).loc["2018-03-01":"2018-03-20"]
+    mid = p.index + pd.Timedelta(minutes=30); z = pvlib.solarposition.get_solarposition(mid, W.LAT, W.LON)["zenith"].to_numpy(); q = W.inputs_ok(p, z)
+    p, z, d = p[q], z[q], mid[q].dayofyear.to_numpy(float); b, f, _ = M.Spectra()(V._power_inputs(p.assign(zen=z, doy=d))); b, f, _, _ = M.project(b, f, p.ALLSKY_SFC_PAR_TOT.to_numpy(float))
+    r = W.compare(V._interp_1nm(b + f, W.WL), p, z, d, n_boot=50)["technologies"]["g175"]
+    assert abs(r["pow_proj"]["diff"]) < 1e-12 and r["pow_proj"]["rmse"] < 1e-12 and r["pow_free"]["rmse"] > 1e-4
+
+
+def test_wavelength_weighted_meets_constraints():
+    """Las dos variantes de SE-6 cumplen total y PAR; con peso constante, la A es la proyección actual (salvo el nodo frontera)."""
+    import wavelength_weighted as Q
+    b, d, _ = M.Spectra()(H); E = b + d; par = (M.PAR @ E) * np.array([1.01, 1.05, .98, 1.08]); r = np.random.default_rng(0); A = r.normal(size=(len(M.LAM), 6)) * .1
+    for Z, _ in (Q.weighted(E, par, .05 + r.random(len(M.LAM))), Q.covariance(E, par, A @ A.T + 1)):
+        assert (Z > 0).all() and np.allclose(M.W @ Z, M.W @ E, rtol=1e-8) and np.allclose(M.PAR @ Z, par, rtol=1e-8)
+    p = M.project(b, d, par); assert np.allclose(Q.weighted(E, par, np.ones(len(M.LAM)))[0], p[0] + p[1], rtol=5e-3)
+
+
+def test_missing_code_is_not_averaged():
+    r = json.loads((Path(__file__).resolve().parents[1] / "results/ground_validation.json").read_text())["instrument_check"]
+    assert r["missing_code"] == 18 and r["hours_before"] - r["removed"] == 3548

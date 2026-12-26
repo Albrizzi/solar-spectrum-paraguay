@@ -1,0 +1,21 @@
+{
+  "title": "Code and derived data for \"Satellite-constrained hourly solar spectra for photovoltaic and thermal conversion: Formulation, ground validation and regional application\"",
+  "upload_type": "software",
+  "description": "Code, derived tables and Lean 4 proofs for an hourly spectral model of solar radiation driven by satellite and reanalysis data. Version 1.1.0 adds the comparison with measured spectra at Golden (Colorado) and Florianopolis (Brazil) and with published spectral corrections. The third-party measurements are not redistributed; the README explains how to obtain them. The PVSPEC2 coefficients keep their BSD 3-clause licence.",
+  "creators": [
+    {
+      "name": "Albrizzi, Luis",
+      "affiliation": "Facultad Politécnica, Universidad Nacional de Asunción",
+      "orcid": "0009-0000-4802-1570"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "solar spectrum",
+    "photovoltaic conversion",
+    "spectral mismatch",
+    "solar thermal collector",
+    "CERES"
+  ]
+}
