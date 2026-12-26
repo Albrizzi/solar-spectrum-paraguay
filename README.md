@@ -18,3 +18,5 @@ Run from analisis/:
     python build_article.py --no-compile   (writes the numbers of the manuscript to ../articulo/resultados.tex)
 
 Data sources. NASA POWER (CERES SYN1deg and MERRA-2); Global Solar Atlas 2.0 (World Bank Group and Solargis, CC BY 4.0); ERA5 through Open-Meteo.com (CC BY 4.0); Natural Earth (public domain). The derived tables in this archive are computed from these sources.
+
+Licence. The code is released under the MIT licence (LICENSE). Data obtained from third parties keep the terms of their providers, listed above.
